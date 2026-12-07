@@ -34,7 +34,13 @@ const FAMILY_FIELDS = [
  * with different lifetimes — editing an address corrects it for every season,
  * while changing status only affects this one.
  */
-export const FamilyDetailPanel = ({ row, onSaveFamily, onSaveSponsorship, saving }) => {
+export const FamilyDetailPanel = ({
+  row,
+  onSaveFamily,
+  onSaveSponsorship,
+  onReleaseSponsorship,
+  saving,
+}) => {
   const [draft, setDraft] = useState({});
   const [status, setStatus] = useState(row.status);
   const [rosterDraft, setRosterDraft] = useState('[]');
@@ -102,10 +108,12 @@ export const FamilyDetailPanel = ({ row, onSaveFamily, onSaveSponsorship, saving
   };
 
   // Returning a family to the list clears every trace of the claim, so the row
-  // is indistinguishable from one that was never sponsored. Packet Sent At goes
-  // too, or a future sponsor would never be sent their packet.
+  // is indistinguishable from one that was never sponsored. That includes the
+  // claim lock, which onReleaseSponsorship deletes; without that, nobody could
+  // claim the family again. Packet Sent At goes too, or a future sponsor would
+  // never be sent their packet.
   const releaseSponsor = async () => {
-    const result = await onSaveSponsorship(row.id, {
+    const result = await onReleaseSponsorship(row.id, {
       Status: CA_STATUS.APPROVED,
       'Sponsor Username': '',
       'Sponsor Email': '',
@@ -356,5 +364,6 @@ FamilyDetailPanel.propTypes = {
   row: t.object.isRequired,
   onSaveFamily: t.func.isRequired,
   onSaveSponsorship: t.func.isRequired,
+  onReleaseSponsorship: t.func.isRequired,
   saving: t.bool,
 };

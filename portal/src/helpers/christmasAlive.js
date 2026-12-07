@@ -24,8 +24,15 @@ export const CA_STATUS = {
  * were emailed packets with no number and no family details. Adopted is never
  * offered; it is set by a claim or by the sponsor controls. The row's current
  * status is always included so the select can show it.
+ *
+ * An Adopted row offers nothing else. It leaves Adopted only through Return to
+ * list or Reassign, which also clear the sponsor and delete the claim lock. A
+ * dropdown change did neither, so the family showed as available but every
+ * claim on it failed as "just sponsored by someone else" (families 153 and
+ * 154, 2026-11-10).
  */
 export const manualStatusOptions = row => {
+  if (row?.status === CA_STATUS.ADOPTED) return [CA_STATUS.ADOPTED];
   const options = [CA_STATUS.PENDING];
   if (String(row?.familyNumber ?? '').trim()) options.push(CA_STATUS.APPROVED);
   options.push(CA_STATUS.REJECTED);

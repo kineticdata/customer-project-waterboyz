@@ -24,8 +24,15 @@ const ALL = 'all';
  */
 export const AllFamilies = () => {
   const { season: currentSeason, loading: seasonLoading } = useChristmasAlive();
-  const { rows, seasons, loading, saving, saveFamily, saveSponsorship } =
-    useAllFamilies();
+  const {
+    rows,
+    seasons,
+    loading,
+    saving,
+    saveFamily,
+    saveSponsorship,
+    releaseSponsorship,
+  } = useAllFamilies();
 
   const [season, setSeason] = useState(ALL);
   const [status, setStatus] = useState(ALL);
@@ -194,6 +201,7 @@ export const AllFamilies = () => {
                     row={row}
                     onSaveFamily={saveFamily}
                     onSaveSponsorship={saveSponsorship}
+                    onReleaseSponsorship={releaseSponsorship}
                     saving={saving}
                   />
                 )}

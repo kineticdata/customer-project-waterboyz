@@ -1,0 +1,102 @@
+[
+  {
+    "closedAt": null,
+    "closedBy": null,
+    "coreState": "Submitted",
+    "currentPage": "Page 1",
+    "displayedPage": {
+      "index": 0,
+      "name": "Page 1",
+      "type": "submittable"
+    },
+    "handle": "FDF8FB",
+    "id": "a14e8c1a-f254-11f1-a9ef-eb3a72fdf8fb",
+    "label": "21d0b22b-c7d6-11f1-a555-99a423f4cbe6",
+    "origin": null,
+    "parent": null,
+    "sessionToken": null,
+    "submittedAt": "2026-12-07T15:41:12.265Z",
+    "submittedBy": "space-integration-user",
+    "type": "Datastore",
+    "values": {
+      "Sponsorship ID": "21d0b22b-c7d6-11f1-a555-99a423f4cbe6",
+      "Sponsor Username": "paulf@waterboyz.org",
+      "Claimed At": "2026-12-07T15:41:11Z"
+    }
+  },
+  {
+    "closedAt": null,
+    "closedBy": null,
+    "coreState": "Submitted",
+    "currentPage": "Page 1",
+    "displayedPage": {
+      "index": 0,
+      "name": "Page 1",
+      "type": "submittable"
+    },
+    "handle": "DBE7C9",
+    "id": "2b67c57f-eeb8-11f1-98fe-27a6c2dbe7c9",
+    "label": "267e86b9-e379-11f1-9c49-41d168b3c78a",
+    "origin": null,
+    "parent": null,
+    "sessionToken": null,
+    "submittedAt": "2026-12-03T01:23:39.481Z",
+    "submittedBy": "space-integration-user",
+    "type": "Datastore",
+    "values": {
+      "Sponsorship ID": "267e86b9-e379-11f1-9c49-41d168b3c78a",
+      "Sponsor Username": "lad12der@gmail.com",
+      "Claimed At": "2026-12-03T01:23:39Z"
+    }
+  },
+  {
+    "closedAt": null,
+    "closedBy": null,
+    "coreState": "Submitted",
+    "currentPage": "Page 1",
+    "displayedPage": {
+      "index": 0,
+      "name": "Page 1",
+      "type": "submittable"
+    },
+    "handle": "746C37",
+    "id": "5cc8efcc-e443-11f1-ae2d-9d7db0746c37",
+    "label": "7836519d-e2cb-11f1-ae2d-6f4ee013a3e6",
+    "origin": null,
+    "parent": null,
+    "sessionToken": null,
+    "submittedAt": "2026-11-19T18:02:19.581Z",
+    "submittedBy": "space-integration-user",
+    "type": "Datastore",
+    "values": {
+      "Sponsorship ID": "7836519d-e2cb-11f1-ae2d-6f4ee013a3e6",
+      "Sponsor Username": "juddz@waterboyz.org",
+      "Claimed At": "2026-11-19T18:02:19Z"
+    }
+  },
+  {
+    "closedAt": null,
+    "closedBy": null,
+    "coreState": "Submitted",
+    "currentPage": "Page 1",
+    "displayedPage": {
+      "index": 0,
+      "name": "Page 1",
+      "type": "submittable"
+    },
+    "handle": "A06CDF",
+    "id": "495356c1-dcac-11f1-9c49-353fd4a06cdf",
+    "label": "c52fc8e3-d3f4-11f1-bf71-a59985c1319d",
+    "origin": null,
+    "parent": null,
+    "sessionToken": null,
+    "submittedAt": "2026-11-10T02:13:14.788Z",
+    "submittedBy": "space-integration-user",
+    "type": "Datastore",
+    "values": {
+      "Sponsorship ID": "c52fc8e3-d3f4-11f1-bf71-a59985c1319d",
+      "Sponsor Username": "paulf@waterboyz.org",
+      "Claimed At": "2026-11-10T02:13:14Z"
+    }
+  }
+]

@@ -479,5 +479,15 @@ test('manualStatusOptions never offers Approved to a row without a family number
 test('manualStatusOptions lets a numbered row go back to Approved, never straight to Adopted', async () => {
   const { manualStatusOptions } = await import('../../portal/src/helpers/christmasAlive.js');
   assert.deepEqual(manualStatusOptions({ status: 'Rejected', familyNumber: '12' }), ['Pending', 'Approved', 'Rejected']);
-  assert.deepEqual(manualStatusOptions({ status: 'Adopted', familyNumber: '12' }), ['Pending', 'Approved', 'Rejected', 'Adopted']);
+  assert.deepEqual(manualStatusOptions({ status: 'Approved', familyNumber: '12' }), ['Pending', 'Approved', 'Rejected']);
+});
+
+// A sponsored family leaves Adopted only through Return to list or Reassign.
+// Those also clear the sponsor and the claim lock; the dropdown did neither.
+// On 2026-11-10 families 153 and 154 were set back to Approved here: they
+// showed as available, still named their sponsor, and every claim on them
+// failed as "just sponsored by someone else".
+test('manualStatusOptions never moves a sponsored family out of Adopted', async () => {
+  const { manualStatusOptions } = await import('../../portal/src/helpers/christmasAlive.js');
+  assert.deepEqual(manualStatusOptions({ status: 'Adopted', familyNumber: '12' }), ['Adopted']);
 });
