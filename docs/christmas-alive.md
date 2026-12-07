@@ -83,7 +83,7 @@ Run through: nominate a test family → approve it → claim it as a sponsor (ch
 | `/` | everyone | Landing |
 | `/families` | sponsors | Anonymized browse list; the claim modal collects sponsor name + phone |
 | `/my-sponsorships` | sponsors | Families I've claimed |
-| `/packet/:id` | the sponsor or CA Admins | Live family details + the sponsor guide; prints as a complete packet |
+| `/packet/:id` | the sponsor or CA Admins | Live family details + the sponsor guide; prints as a complete packet. CA Admins reach it from **View / print packet** in All families (opens a new tab), e.g. to save a PDF for an interpreter |
 | `/responsibilities` | everyone | "What sponsors do" |
 | `/nominate` | nominators | The nomination form (also reachable at `/forms/christmas-alive-family-nomination`; both pre-fill the nominator) |
 | `/approvals` | CA Admins | Review queue, export |
@@ -112,7 +112,8 @@ Homecoming Red, Evergreen, Hearth Gold, Frost Cream).
 |---|---|---|
 | `christmas-alive-approve` | Christmas Alive Admins | Approve (creates the family, allocates the family number) or reject. **The only way a row gets a number** — never set Status to Approved by hand. Guards: a row that already has a number is never given another; an Approved/Adopted row with no number is repaired by calling approve again (Adopted is kept); returns `APPROVE_FAILED` and leaves the row alone if the family record or number didn't come back |
 | `christmas-alive-claim` | Authenticated Users | Claim a family; requires sponsor name + 10-digit phone (`CONTACT_REQUIRED` otherwise); `ALREADY_CLAIMED` if someone beat them to it; `NOT_AVAILABLE` unless the row is Approved **and has a family number** |
-| `christmas-alive-packet` | Authenticated Users | Packet data — only for the sponsor of record or an admin |
+| `christmas-alive-packet` | Authenticated Users | Packet data — only for the sponsor of record (the tree refuses before it loads the family) |
+| `christmas-alive-admin-packet` | Christmas Alive Admins | The same packet for any family with a family record, sponsored or not; `NOT_FOUND` otherwise. The packet page uses it when the viewer is a CA Admin |
 
 **Workflows**
 

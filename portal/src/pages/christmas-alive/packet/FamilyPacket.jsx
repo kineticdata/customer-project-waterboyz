@@ -6,6 +6,7 @@ import { SponsorGuide, SEASON } from './Responsibilities.jsx';
 import { StringLights } from '../StringLights.jsx';
 import { Endorsement } from '../Endorsement.jsx';
 import { useChristmasAlive } from '../hooks/useChristmasAlive.js';
+import { useRoles } from '../../../helpers/hooks/useRoles.js';
 import { parseRoster, householdCounts, describeHousehold, familyLabel } from '../../../helpers/christmasAlive.js';
 
 const Row = ({ label, value }) =>
@@ -26,7 +27,10 @@ const Row = ({ label, value }) =>
  */
 export const FamilyPacket = () => {
   const { sponsorshipId } = useParams();
-  const { packet, denied, loading } = useFamilyPacket(sponsorshipId);
+  const { isCAAdmin } = useRoles();
+  const { packet, denied, loading } = useFamilyPacket(sponsorshipId, {
+    asAdmin: isCAAdmin,
+  });
   const { season } = useChristmasAlive();
 
   if (loading) return <Loading />;

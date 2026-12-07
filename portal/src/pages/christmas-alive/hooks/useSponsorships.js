@@ -102,6 +102,10 @@ export const useClaimFamily = () => {
 };
 
 const PACKET_WEBAPI = 'christmas-alive-packet';
+// Same packet for Christmas Alive Admins, e.g. to save as a PDF for an
+// interpreter. Its Execution policy is Christmas Alive Admins (space admins
+// bypass policies), so the sponsor WebAPI keeps serving only the sponsor.
+const ADMIN_PACKET_WEBAPI = 'christmas-alive-admin-packet';
 
 /**
  * Full details for one sponsored family.
@@ -113,24 +117,31 @@ const PACKET_WEBAPI = 'christmas-alive-packet';
  *
  * Renders live rather than from the season snapshot, so a corrected address
  * reaches the sponsor even though the email they received cannot be recalled.
+ *
+ * Admins read through the admin WebAPI instead, which serves any family that
+ * has a family record, sponsored or not.
  */
-export const useFamilyPacket = sponsorshipId => {
+export const useFamilyPacket = (sponsorshipId, { asAdmin = false } = {}) => {
   const kappSlug = useSelector(state => state.app.kappSlug);
   const params = useMemo(
     () =>
       kappSlug && sponsorshipId
         ? {
             kappSlug,
-            webApiSlug: PACKET_WEBAPI,
+            webApiSlug: asAdmin ? ADMIN_PACKET_WEBAPI : PACKET_WEBAPI,
             parameters: { sponsorshipId },
           }
         : null,
-    [kappSlug, sponsorshipId],
+    [kappSlug, sponsorshipId, asAdmin],
   );
   const { initialized, loading, response } = useData(executeWebApi, params);
+  // Only a response that says ok is a packet. A refusal comes back either as
+  // {ok: false} from the workflow or as {error} when the platform's security
+  // policy rejects the call before it runs; both show the no-access message
+  // rather than an empty packet.
   return {
-    packet: response?.ok === false ? null : (response ?? null),
-    denied: response?.ok === false && response?.reason === 'NOT_AUTHORIZED',
+    packet: response?.ok === true ? response : null,
+    denied: !!response && response.ok !== true,
     error: response?.error ?? null,
     loading: !initialized || loading,
   };

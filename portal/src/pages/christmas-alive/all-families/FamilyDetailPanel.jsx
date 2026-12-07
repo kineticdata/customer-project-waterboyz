@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import t from 'prop-types';
+import { Link } from 'react-router-dom';
+import { Icon } from '../../../atoms/Icon.jsx';
 import {
   CA_STATUS,
   describeHousehold,
@@ -172,6 +174,20 @@ export const FamilyDetailPanel = ({
         <div className={`kalert kalert-${message.tone} kalert-soft`}>
           <span>{message.text}</span>
         </div>
+      )}
+
+      {/* The sponsor's packet, for an admin to print or save as a PDF -- for
+          example to email an interpreter. New tab, so this panel stays open. */}
+      {row.hasFamilyRecord && (
+        <Link
+          to={`/christmas-alive/packet/${row.id}`}
+          target="_blank"
+          rel="noopener"
+          className="kbtn kbtn-outline kbtn-sm self-start"
+        >
+          <Icon name="printer" size={16} />
+          View / print packet
+        </Link>
       )}
 
       <section className="flex-c-st gap-2">
