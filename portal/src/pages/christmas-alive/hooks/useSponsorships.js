@@ -104,7 +104,8 @@ export const useClaimFamily = () => {
 const PACKET_WEBAPI = 'christmas-alive-packet';
 // Same packet for Christmas Alive Admins, e.g. to save as a PDF for an
 // interpreter. Its Execution policy is Christmas Alive Admins (space admins
-// bypass policies), so the sponsor WebAPI keeps serving only the sponsor.
+// bypass policies), so the sponsor WebAPI keeps serving only the sponsor of
+// record.
 const ADMIN_PACKET_WEBAPI = 'christmas-alive-admin-packet';
 
 /**
