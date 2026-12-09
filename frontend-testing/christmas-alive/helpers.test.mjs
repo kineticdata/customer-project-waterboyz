@@ -491,3 +491,23 @@ test('manualStatusOptions never moves a sponsored family out of Adopted', async 
   const { manualStatusOptions } = await import('../../portal/src/helpers/christmasAlive.js');
   assert.deepEqual(manualStatusOptions({ status: 'Adopted', familyNumber: '12' }), ['Adopted']);
 });
+
+// Locking only Adopted was not enough. Nine sponsored families were moved to
+// Rejected or Pending from the dropdown (2026-11-18 to 2026-12-06), keeping
+// their sponsor, and family 255 was then set back to Approved with its sponsor
+// and claim lock still in place. Any row that names a sponsor stays where it
+// is until Return to list clears the sponsor.
+test('manualStatusOptions locks any row that still names a sponsor', async () => {
+  const { manualStatusOptions } = await import('../../portal/src/helpers/christmasAlive.js');
+  for (const status of ['Pending', 'Approved', 'Rejected']) {
+    assert.deepEqual(
+      manualStatusOptions({ status, familyNumber: '255', sponsorUsername: 'sponsor@example.com' }),
+      [status],
+    );
+  }
+  // A blank sponsor is not a sponsor.
+  assert.deepEqual(
+    manualStatusOptions({ status: 'Rejected', familyNumber: '12', sponsorUsername: '  ' }),
+    ['Pending', 'Approved', 'Rejected'],
+  );
+});

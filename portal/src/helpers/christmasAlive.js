@@ -30,9 +30,20 @@ export const CA_STATUS = {
  * dropdown change did neither, so the family showed as available but every
  * claim on it failed as "just sponsored by someone else" (families 153 and
  * 154, 2026-11-10).
+ *
+ * The same goes for ANY row that still names a sponsor, whatever its status.
+ * Locking only Adopted was not enough: between 2026-11-18 and 2026-12-06 nine
+ * sponsored families were moved to Rejected or Pending here, and one of them
+ * was then set back to Approved. Each kept its sponsor, so the sponsor
+ * still saw the family under My Sponsorships, and the Approved one was again
+ * a family nobody could claim. A sponsored row changes status only through
+ * Return to list, which clears the sponsor and the lock first.
  */
 export const manualStatusOptions = row => {
   if (row?.status === CA_STATUS.ADOPTED) return [CA_STATUS.ADOPTED];
+  if (String(row?.sponsorUsername ?? '').trim()) {
+    return [row?.status || CA_STATUS.ADOPTED];
+  }
   const options = [CA_STATUS.PENDING];
   if (String(row?.familyNumber ?? '').trim()) options.push(CA_STATUS.APPROVED);
   options.push(CA_STATUS.REJECTED);

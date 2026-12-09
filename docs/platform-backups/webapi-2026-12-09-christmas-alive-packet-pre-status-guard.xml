@@ -1,0 +1,89 @@
+<tree schema_version="1.0">
+    <sourceName>Kinetic Request CE</sourceName>
+    <sourceGroup>WebApis > service-portal</sourceGroup>
+    <type>Tree</type>
+    <status>Active</status>
+    <taskTree builder_version="" schema_version="1.0" version="">
+        <name>christmas-alive-packet</name>
+        <author></author>
+        <notes></notes>
+        <lastID>4</lastID>
+        <request>
+            <task definition_id="system_start_v1" id="start" name="Start" x="50" y="200">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>false</visible>
+                <parameters></parameters>
+                <messages></messages>
+                <dependents>
+                    <task label="" type="Complete" value="">system_integration_v1_1</task>
+                </dependents>
+            </task>
+            <task definition_id="system_integration_v1" id="system_integration_v1_1" name="Get Sponsorship" x="350" y="200">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="connection" label="Connection ID" menu="" required="true" tooltip="Connection ID">1415539c-bb98-48bb-ad33-11be25189ad0</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="operation" label="Operation ID" menu="" required="true" tooltip="Operation ID">5b032eae-0cbd-469f-ac16-7b59aaf73c9c</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="parameters.Submission Id" label="Submission Id" menu="" required="false" tooltip="">&lt;%= @request['Body'].to_s[/"sponsorshipId"\s*:\s*"([^"]*)"/, 1].to_s %&gt;</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents>
+                    <task label="Caller is the sponsor" type="Complete" value="@results['Get Sponsorship']['Sponsor Username'].to_s.downcase == @requested_by['username'].to_s.downcase &amp;&amp; !@results['Get Sponsorship']['Sponsor Username'].to_s.empty?">system_integration_v1_2</task>
+                    <task label="Not the sponsor" type="Complete" value="!(@results['Get Sponsorship']['Sponsor Username'].to_s.downcase == @requested_by['username'].to_s.downcase &amp;&amp; !@results['Get Sponsorship']['Sponsor Username'].to_s.empty?)">system_tree_return_v1_4</task>
+                </dependents>
+            </task>
+            <task definition_id="system_integration_v1" id="system_integration_v1_2" name="Get Family" x="650" y="100">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="connection" label="Connection ID" menu="" required="true" tooltip="Connection ID">1415539c-bb98-48bb-ad33-11be25189ad0</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="operation" label="Operation ID" menu="" required="true" tooltip="Operation ID">15ec5076-a997-4ec4-8a5c-027db658caea</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="parameters.Submission Id" label="Submission Id" menu="" required="false" tooltip="">&lt;%= @results['Get Sponsorship']['Family Id'] %&gt;</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents>
+                    <task label="" type="Complete" value="">system_tree_return_v1_3</task>
+                </dependents>
+            </task>
+            <task definition_id="system_tree_return_v1" id="system_tree_return_v1_3" name="Return Packet" x="950" y="100">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="content" label="" menu="" required="null" tooltip="">&lt;%= {'ok' =&gt; true, 'familyNumber' =&gt; @results['Get Sponsorship']['Family Number'].to_s, 'firstName' =&gt; @results['Get Family']['First Name'].to_s, 'lastName' =&gt; @results['Get Family']['Last Name'].to_s, 'email' =&gt; @results['Get Family']['Email'].to_s, 'phone' =&gt; @results['Get Family']['Phone Number'].to_s, 'addressLine1' =&gt; @results['Get Family']['Address Line 1'].to_s, 'addressLine2' =&gt; @results['Get Family']['Address Line 2'].to_s, 'city' =&gt; @results['Get Family']['City'].to_s, 'state' =&gt; @results['Get Family']['State'].to_s, 'zip' =&gt; @results['Get Family']['Zip'].to_s, 'county' =&gt; @results['Get Family']['County'].to_s, 'nativeLanguage' =&gt; @results['Get Family']['Native Language'].to_s, 'roster' =&gt; @results['Get Family']['Family Members JSON'].to_s, 'photoRequested' =&gt; @results['Get Sponsorship']['Photo Requested'].to_s.strip.downcase == 'yes'}.to_json %&gt;</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="content_type" label="" menu="" required="null" tooltip="">application/json</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="response_code" label="" menu="" required="null" tooltip="">200</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="headers_json" label="" menu="" required="null" tooltip="">{}</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents></dependents>
+            </task>
+            <task definition_id="system_tree_return_v1" id="system_tree_return_v1_4" name="Return Denied" x="650" y="320">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="content" label="" menu="" required="null" tooltip="">{"ok":false,"reason":"NOT_AUTHORIZED"}</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="content_type" label="" menu="" required="null" tooltip="">application/json</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="response_code" label="" menu="" required="null" tooltip="">200</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="headers_json" label="" menu="" required="null" tooltip="">{}</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents></dependents>
+            </task>
+        </request>
+    </taskTree>
+</tree>

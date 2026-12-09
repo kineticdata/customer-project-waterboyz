@@ -257,7 +257,14 @@ export const FamilyDetailPanel = ({
             Change status
           </button>
         </div>
-        {!row.familyNumber && (
+        {row.sponsorUsername && (
+          <p className="text-xs text-base-content/70 m-0">
+            This family has a sponsor, so its status can&rsquo;t be changed
+            here. To reject it or pull it back, use Return to list below first
+            &mdash; and let the sponsor know.
+          </p>
+        )}
+        {!row.familyNumber && !row.sponsorUsername && (
           <p className="text-xs text-base-content/70 m-0">
             To approve this family, use the Approvals page — approving is what
             creates the family record and assigns its family number.
