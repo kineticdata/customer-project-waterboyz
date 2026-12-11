@@ -449,3 +449,52 @@ export const isValidPhone = value => {
 /** "Yes" if a checkbox-style value contains an affirmative, else "No". */
 export const isYes = value =>
   parseChoices(value).some(v => v.toLowerCase() === 'yes');
+
+/** Claim locks: one row per claimed family, unique on Sponsorship ID. */
+export const CA_CLAIMS_FORM = 'christmas-alive-claims';
+
+/**
+ * Put a sponsored family back on the list: delete its claim lock, then write
+ * `values` (cleared sponsor, Status Approved) to the season row.
+ *
+ * The lock is a row in christmas-alive-claims whose unique index is what stops
+ * two sponsors claiming one family. If it survives, the family shows as
+ * available but every claim on it fails as "just sponsored by someone else"
+ * (families 17, 157, 202 and 210 before 2026-12-07).
+ *
+ * The lock goes first. If the second write then fails, the row is still
+ * Adopted, and the claim WebAPI refuses anything that is not Approved, so a
+ * missing lock cannot let a second sponsor in. The other order could fail
+ * with the family on the list and its lock still in place.
+ *
+ * The SDK calls are passed in so this module stays SDK-free and testable.
+ * Always resolves, never throws: a failure comes back as `{ error }` so the
+ * panel can say so. On 2026-12-11 a throw here made Return to list silently
+ * do nothing (family 240).
+ */
+export const releaseClaim = async (
+  { searchSubmissions, deleteSubmission, updateSubmission },
+  { kappSlug, sponsorshipId, values },
+) => {
+  try {
+    const locks = await searchSubmissions({
+      kapp: kappSlug,
+      form: CA_CLAIMS_FORM,
+      // `include` is required, even empty: the SDK reads search.include.length
+      // unguarded and throws before sending anything.
+      search: {
+        q: `values[Sponsorship ID] = ${JSON.stringify(sponsorshipId)}`,
+        include: [],
+        limit: 25,
+      },
+    });
+    if (locks?.error) return locks;
+    for (const lock of locks?.submissions ?? []) {
+      const deleted = await deleteSubmission({ id: lock.id });
+      if (deleted?.error) return deleted;
+    }
+    return await updateSubmission({ id: sponsorshipId, values });
+  } catch (error) {
+    return { error };
+  }
+};

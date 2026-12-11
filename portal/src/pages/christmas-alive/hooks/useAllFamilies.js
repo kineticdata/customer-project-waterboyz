@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
-  defineKqlQuery,
   deleteSubmission,
   searchSubmissions,
   updateSubmission,
@@ -12,12 +11,9 @@ import {
   householdCounts,
   parseChoices,
   isYes,
+  releaseClaim,
 } from '../../../helpers/christmasAlive.js';
 
-const CLAIMS_FORM = 'christmas-alive-claims';
-const lockQuery = defineKqlQuery()
-  .equals('values[Sponsorship ID]', 'sponsorshipId')
-  .end();
 
 /**
  * Every Christmas Alive family across every season, joined to the family
@@ -174,35 +170,15 @@ export const useAllFamilies = () => {
     [reload],
   );
 
-  /**
-   * Put a sponsored family back on the list.
-   *
-   * Two writes: delete the claim lock, then clear the sponsor. The lock is a row
-   * in christmas-alive-claims whose unique index is what stops two sponsors
-   * claiming one family. If it survives, the family shows as available but
-   * every claim on it fails as "just sponsored by someone else", which is what
-   * happened to families 17, 157, 202 and 210 before 2026-12-07.
-   *
-   * The lock goes first. If the second write then fails, the row is still
-   * Adopted, and the claim WebAPI refuses anything that is not Approved, so a
-   * missing lock cannot let a second sponsor in. The other order could fail
-   * with the family on the list and its lock still in place.
-   */
+  /** Put a sponsored family back on the list. See releaseClaim. */
   const releaseSponsorship = useCallback(
     async (sponsorshipId, values) => {
       setSaving(true);
       try {
-        const locks = await searchSubmissions({
-          kapp: kappSlug,
-          form: CLAIMS_FORM,
-          search: { q: lockQuery({ sponsorshipId }), limit: 25 },
-        });
-        if (locks?.error) return locks;
-        for (const lock of locks?.submissions ?? []) {
-          const deleted = await deleteSubmission({ id: lock.id });
-          if (deleted?.error) return deleted;
-        }
-        const result = await updateSubmission({ id: sponsorshipId, values });
+        const result = await releaseClaim(
+          { searchSubmissions, deleteSubmission, updateSubmission },
+          { kappSlug, sponsorshipId, values },
+        );
         if (!result?.error) reload?.();
         return result;
       } finally {
