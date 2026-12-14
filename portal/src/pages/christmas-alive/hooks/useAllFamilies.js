@@ -1,19 +1,19 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
-  deleteSubmission,
   searchSubmissions,
   updateSubmission,
 } from '@kineticdata/react';
 import { useData } from '../../../helpers/hooks/useData.js';
+import { executeWebApi } from '../../../helpers/api.js';
 import {
   parseRoster,
   householdCounts,
   parseChoices,
   isYes,
   releaseClaim,
+  CA_RELEASE_CLAIM_WEBAPI,
 } from '../../../helpers/christmasAlive.js';
-
 
 /**
  * Every Christmas Alive family across every season, joined to the family
@@ -176,8 +176,16 @@ export const useAllFamilies = () => {
       setSaving(true);
       try {
         const result = await releaseClaim(
-          { searchSubmissions, deleteSubmission, updateSubmission },
-          { kappSlug, sponsorshipId, values },
+          {
+            releaseLock: id =>
+              executeWebApi({
+                kappSlug,
+                webApiSlug: CA_RELEASE_CLAIM_WEBAPI,
+                parameters: { sponsorshipId: id },
+              }),
+            updateSubmission,
+          },
+          { sponsorshipId, values },
         );
         if (!result?.error) reload?.();
         return result;

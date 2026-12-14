@@ -450,11 +450,18 @@ export const isValidPhone = value => {
 export const isYes = value =>
   parseChoices(value).some(v => v.toLowerCase() === 'yes');
 
-/** Claim locks: one row per claimed family, unique on Sponsorship ID. */
-export const CA_CLAIMS_FORM = 'christmas-alive-claims';
+/**
+ * WebAPI that deletes a family's claim lock. It exists because the platform
+ * only lets space admins delete a submitted record, whatever the form's
+ * security policies say: the lock delete the portal used to make itself was
+ * refused with 403 for every Christmas Alive Admin (2026-12-11, families 17
+ * and 240). The WebAPI deletes as the integration user; its Execution policy
+ * is Christmas Alive Admins, and it takes only a sponsorship id.
+ */
+export const CA_RELEASE_CLAIM_WEBAPI = 'christmas-alive-release-claim';
 
 /**
- * Put a sponsored family back on the list: delete its claim lock, then write
+ * Put a sponsored family back on the list: release its claim lock, then write
  * `values` (cleared sponsor, Status Approved) to the season row.
  *
  * The lock is a row in christmas-alive-claims whose unique index is what stops
@@ -467,31 +474,21 @@ export const CA_CLAIMS_FORM = 'christmas-alive-claims';
  * missing lock cannot let a second sponsor in. The other order could fail
  * with the family on the list and its lock still in place.
  *
- * The SDK calls are passed in so this module stays SDK-free and testable.
- * Always resolves, never throws: a failure comes back as `{ error }` so the
- * panel can say so. On 2026-12-11 a throw here made Return to list silently
- * do nothing (family 240).
+ * The platform calls are passed in so this module stays SDK-free and testable:
+ * `releaseLock(sponsorshipId)` calls the WebAPI, `updateSubmission` is the
+ * SDK's. Always resolves, never throws: a failure comes back as `{ error }` so
+ * the panel can say so.
  */
 export const releaseClaim = async (
-  { searchSubmissions, deleteSubmission, updateSubmission },
-  { kappSlug, sponsorshipId, values },
+  { releaseLock, updateSubmission },
+  { sponsorshipId, values },
 ) => {
   try {
-    const locks = await searchSubmissions({
-      kapp: kappSlug,
-      form: CA_CLAIMS_FORM,
-      // `include` is required, even empty: the SDK reads search.include.length
-      // unguarded and throws before sending anything.
-      search: {
-        q: `values[Sponsorship ID] = ${JSON.stringify(sponsorshipId)}`,
-        include: [],
-        limit: 25,
-      },
-    });
-    if (locks?.error) return locks;
-    for (const lock of locks?.submissions ?? []) {
-      const deleted = await deleteSubmission({ id: lock.id });
-      if (deleted?.error) return deleted;
+    const released = await releaseLock(sponsorshipId);
+    if (released?.ok !== true) {
+      return {
+        error: released?.error ?? { message: released?.reason || 'RELEASE_FAILED' },
+      };
     }
     return await updateSubmission({ id: sponsorshipId, values });
   } catch (error) {

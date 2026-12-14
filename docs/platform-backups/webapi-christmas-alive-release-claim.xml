@@ -1,0 +1,137 @@
+<tree schema_version="1.0">
+    <sourceName>Kinetic Request CE</sourceName>
+    <sourceGroup>WebApis > service-portal</sourceGroup>
+    <type>Tree</type>
+    <status>Active</status>
+    <taskTree builder_version="" schema_version="1.0" version="">
+        <name>christmas-alive-release-claim</name>
+        <author></author>
+        <notes>Deletes the claim lock for one sponsorship so the family can be claimed again (All families - Return to the list). Runs as the integration user because the platform only lets space admins delete a submitted record. Takes only a sponsorship id; the lock id comes from the lookup, never from the caller.</notes>
+        <lastID>8</lastID>
+        <request>
+            <task definition_id="system_start_v1" id="start" name="Start" x="50" y="200">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>false</visible>
+                <parameters></parameters>
+                <messages></messages>
+                <dependents>
+                    <task label="Valid id" type="Complete" value="!@request['Body'].to_s[/&quot;sponsorshipId&quot;\s*:\s*&quot;([0-9a-f-]{36})&quot;/, 1].nil?">system_integration_v1_1</task>
+                    <task label="Bad request" type="Complete" value="@request['Body'].to_s[/&quot;sponsorshipId&quot;\s*:\s*&quot;([0-9a-f-]{36})&quot;/, 1].nil?">system_tree_return_v1_8</task>
+                </dependents>
+            </task>
+            <task definition_id="system_integration_v1" id="system_integration_v1_1" name="Find Claim" x="350" y="200">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="connection" label="Connection ID" menu="" required="true" tooltip="Connection ID">1415539c-bb98-48bb-ad33-11be25189ad0</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="operation" label="Operation ID" menu="" required="true" tooltip="Operation ID">a0426645-9b8e-4259-9536-5eed56cd7cf3</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="parameters.Sponsorship Id" label="Sponsorship Id" menu="" required="false" tooltip="">&lt;%= @request['Body'].to_s[/"sponsorshipId"\s*:\s*"([0-9a-f-]{36})"/, 1].to_s %&gt;</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents>
+                    <task label="Lookup failed" type="Complete" value="@results['Find Claim']['_Status Code'].to_s != '200'">system_tree_return_v1_3</task>
+                    <task label="No lock" type="Complete" value="@results['Find Claim']['_Status Code'].to_s == '200' &amp;&amp; @results['Find Claim']['Count'].to_i == 0">system_tree_return_v1_4</task>
+                    <task label="Has lock" type="Complete" value="@results['Find Claim']['_Status Code'].to_s == '200' &amp;&amp; @results['Find Claim']['Count'].to_i &gt; 0">system_integration_v1_2</task>
+                </dependents>
+            </task>
+            <task definition_id="system_integration_v1" id="system_integration_v1_2" name="Delete Claim" x="650" y="300">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="connection" label="Connection ID" menu="" required="true" tooltip="Connection ID">1415539c-bb98-48bb-ad33-11be25189ad0</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="operation" label="Operation ID" menu="" required="true" tooltip="Operation ID">d56b3912-bcc5-4c4a-a539-a3e01e38e0c8</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="parameters.Claim Id" label="Claim Id" menu="" required="false" tooltip="">&lt;%= @results['Find Claim']['First Id'] %&gt;</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents>
+                    <task label="Deleted" type="Complete" value="@results['Delete Claim']['_Status Code'].to_s == '200'">system_tree_return_v1_5</task>
+                    <task label="Delete failed" type="Complete" value="@results['Delete Claim']['_Status Code'].to_s != '200'">system_tree_return_v1_6</task>
+                </dependents>
+            </task>
+            <task definition_id="system_tree_return_v1" id="system_tree_return_v1_3" name="Return Lookup Failed" x="650" y="50">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="content" label="" menu="" required="null" tooltip="">{"ok":false,"reason":"LOOKUP_FAILED"}</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="content_type" label="" menu="" required="null" tooltip="">application/json</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="response_code" label="" menu="" required="null" tooltip="">200</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="headers_json" label="" menu="" required="null" tooltip="">{}</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents></dependents>
+            </task>
+            <task definition_id="system_tree_return_v1" id="system_tree_return_v1_4" name="Return No Lock" x="650" y="160">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="content" label="" menu="" required="null" tooltip="">{"ok":true,"released":0}</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="content_type" label="" menu="" required="null" tooltip="">application/json</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="response_code" label="" menu="" required="null" tooltip="">200</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="headers_json" label="" menu="" required="null" tooltip="">{}</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents></dependents>
+            </task>
+            <task definition_id="system_tree_return_v1" id="system_tree_return_v1_5" name="Return Released" x="950" y="250">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="content" label="" menu="" required="null" tooltip="">{"ok":true,"released":1}</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="content_type" label="" menu="" required="null" tooltip="">application/json</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="response_code" label="" menu="" required="null" tooltip="">200</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="headers_json" label="" menu="" required="null" tooltip="">{}</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents></dependents>
+            </task>
+            <task definition_id="system_tree_return_v1" id="system_tree_return_v1_6" name="Return Delete Failed" x="950" y="370">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="content" label="" menu="" required="null" tooltip="">{"ok":false,"reason":"DELETE_FAILED"}</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="content_type" label="" menu="" required="null" tooltip="">application/json</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="response_code" label="" menu="" required="null" tooltip="">200</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="headers_json" label="" menu="" required="null" tooltip="">{}</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents></dependents>
+            </task>
+            <task definition_id="system_tree_return_v1" id="system_tree_return_v1_8" name="Return Bad Request" x="350" y="380">
+                <version>1</version>
+                <configured>true</configured>
+                <defers>false</defers>
+                <deferrable>false</deferrable>
+                <visible>true</visible>
+                <parameters>
+                    <parameter dependsOnId="" dependsOnValue="" id="content" label="" menu="" required="null" tooltip="">{"ok":false,"reason":"BAD_REQUEST"}</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="content_type" label="" menu="" required="null" tooltip="">application/json</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="response_code" label="" menu="" required="null" tooltip="">200</parameter>
+                    <parameter dependsOnId="" dependsOnValue="" id="headers_json" label="" menu="" required="null" tooltip="">{}</parameter>
+                </parameters>
+                <messages></messages>
+                <dependents></dependents>
+            </task>
+        </request>
+    </taskTree>
+</tree>
